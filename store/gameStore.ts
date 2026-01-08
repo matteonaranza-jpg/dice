@@ -719,7 +719,8 @@ export const useGameStore = create<EnhancedGameState & GameActions>()(
 
         // MATCH LOGIC
         if (hasLanded) {
-          const rawMatches = findMatches(newDice);
+          const minGroupSize = state.ruleset === 'VALUE_REQUIRED' ? 2 : 3;
+          const rawMatches = findMatches(newDice, minGroupSize);
 
           const matchesToProcess =
             state.ruleset === 'VALUE_REQUIRED'

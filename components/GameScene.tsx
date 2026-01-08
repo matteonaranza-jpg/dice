@@ -243,7 +243,7 @@ const GridArena: React.FC = () => {
     );
 };
 const InteractionPlane: React.FC = () => {
-    const { selectedDieId, moveSelectedDieTo, getValidMoves, selectDie, dice } = useGameStore();
+    const { selectedDieId, moveSelectedDieTo, getValidMoves, selectDie, dice, ruleset } = useGameStore();
     const { raycaster, scene } = useThree();
     const [clickStartPos, setClickStartPos] = useState<{x: number, y: number} | null>(null);
     const catcherRef = useRef<THREE_CORE.Mesh>(null);
@@ -251,7 +251,7 @@ const InteractionPlane: React.FC = () => {
     const validMoves = useMemo(() => {
         if (!selectedDieId) return [];
         return getValidMoves().map(mv => {
-             const outcome = predictMoveOutcome(dice, selectedDieId, mv.x, mv.z);
+             const outcome = predictMoveOutcome(dice, selectedDieId, mv.x, mv.z, ruleset);
              if (!outcome) return null;
             return {
                 x: outcome.x,
@@ -262,7 +262,7 @@ const InteractionPlane: React.FC = () => {
                 willMatch: outcome.willMatch
             };
         }).filter(Boolean) as any[]; 
-    }, [selectedDieId, getValidMoves, dice]);
+    }, [selectedDieId, getValidMoves, dice, ruleset]);
 
     const handleInteraction = useCallback(() => {
         const allHits = raycaster.intersectObjects(scene.children, true);

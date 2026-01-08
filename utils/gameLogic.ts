@@ -1,5 +1,5 @@
 
-import { DieState, GRID_ROWS, GRID_COLS } from '../types';
+import { DieState, GRID_ROWS, GRID_COLS, RuleSet } from '../types';
 import { rotateFaces, calculateWorldRotation } from './diceUtils';
 
 // --- PURE HELPER TYPES ---
@@ -34,7 +34,10 @@ interface MoveOutcome {
  * Only 'value', 'position', and 'status=idle' are considered.
  * Stone dice remain excluded as they do not form matches themselves.
  */
-export const findMatches = (dice: DieState[]): { group: DieState[], matchValue: number }[] => {
+export const findMatches = (
+    dice: DieState[],
+    minGroupSize: number = 3
+): { group: DieState[], matchValue: number }[] => {
     // Filter includes FROZEN dice because they can participate in matches (even if immovable).
     const idleDice = dice.filter(d => d.status === 'idle' && !d.isDummy && !d.isStone);
     const matches: { group: DieState[], matchValue: number }[] = [];
@@ -101,7 +104,7 @@ export const findMatches = (dice: DieState[]): { group: DieState[], matchValue: 
             }
 
             // Only if we found a valid group do we mark these dice as "Matched" globally
-            if (group.length >= 3) {
+            if (group.length >= minGroupSize) {
                 matches.push({ group, matchValue: v });
                 group.forEach(d => matchedIds.add(d.id));
             }
@@ -168,7 +171,8 @@ export const predictMoveOutcome = (
     allDice: DieState[], 
     movingDieId: string, 
     targetX: number, 
-    targetZ: number
+    targetZ: number,
+    ruleset: RuleSet
 ): MoveOutcome | null => {
     const die = allDice.find(d => d.id === movingDieId);
     if (!die) return null;
@@ -201,7 +205,16 @@ export const predictMoveOutcome = (
     // 3. Predict Match
     let willMatch = false;
     if (!die.isStone) {
-        willMatch = internalPredictMatch(allDice, movingDieId, targetX, targetZ, futureValue, futureIsJolly, targetY);
+        willMatch = internalPredictMatch(
+            allDice,
+            movingDieId,
+            targetX,
+            targetZ,
+            futureValue,
+            futureIsJolly,
+            targetY,
+            ruleset
+        );
     }
 
     return {
@@ -226,7 +239,8 @@ const internalPredictMatch = (
     targetZ: number, 
     futureValue: number, 
     futureIsJolly: boolean,
-    targetY: number
+    targetY: number,
+    ruleset: RuleSet
 ): boolean => {
     // Create a virtual representation of the moved die
     const virtualDie = {
@@ -253,7 +267,13 @@ const internalPredictMatch = (
 
     for (const v of valuesToCheck) {
         const groupSize = getConnectedComponentSize(simulationDice, virtualDie, v);
-        if (groupSize >= 3) return true;
+        if (ruleset === 'VALUE_REQUIRED') {
+            if (v <= 1) continue;
+            if (v === 6 && groupSize >= 6) return true;
+            if (v >= 2 && v <= 5 && groupSize === v) return true;
+        } else if (groupSize >= 3) {
+            return true;
+        }
     }
 
     return false;

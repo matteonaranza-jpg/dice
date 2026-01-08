@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Devil Dice 3D - Cyberpunk Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=VT323&display=swap" rel="stylesheet">
+    <style>
+      body { 
+        margin: 0; 
+        padding: 0; 
+        overflow: hidden; 
+        background-color: #050510; /* Deep Space */
+        color: #00F0FF; /* Neon Cyan default text */
+        touch-action: none; 
+        font-family: 'Chakra Petch', sans-serif;
+      }
+      #root { width: 100vw; height: 100vh; }
+      canvas { touch-action: none; }
+      
+      /* Custom Scrollbar for lists */
+      ::-webkit-scrollbar { width: 8px; }
+      ::-webkit-scrollbar-track { background: #050510; }
+      ::-webkit-scrollbar-thumb { background: #00F0FF; border-radius: 4px; }
+      ::-webkit-scrollbar-thumb:hover { background: #BC13FE; }
+
+      /* RETRO ARCADE STYLES */
+      .retro-block-text {
+        font-family: 'VT323', monospace;
+        color: #FFFFFF;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .retro-block-sm {
+        font-family: 'VT323', monospace;
+        color: #FFFFFF;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        text-shadow: 2px 2px 0 #000;
+      }
+
+      .retro-block-clean {
+        font-family: 'VT323', monospace;
+        color: #000000 !important;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 700;
+        -webkit-font-smoothing: none;
+      }
+
+      /* --- CHROME TITLE EFFECT (Replicates the Logo Image via CSS) --- */
+      .chrome-text {
+        font-family: 'VT323', monospace;
+        font-weight: 900;
+        text-transform: uppercase;
+        /* Gradient Metallic Body: Cyan to Blue */
+        background: linear-gradient(to bottom, #ffffff 0%, #e0f7fa 45%, #00bcd4 50%, #006064 51%, #80deea 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        /* Chrome Outline & 3D Depth */
+        filter: drop-shadow(0px 2px 0px #b2ebf2)
+                drop-shadow(0px 4px 0px #00838f)
+                drop-shadow(0px 6px 0px #006064)
+                drop-shadow(0px 0px 15px rgba(0, 240, 255, 0.8));
+        transform: perspective(500px) rotateX(5deg);
+      }
+      
+      .chrome-text-purple {
+        /* Gradient Metallic Body: Purple to Violet */
+        background: linear-gradient(to bottom, #ffffff 0%, #f3e5f5 45%, #ab47bc 50%, #4a148c 51%, #ce93d8 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        /* Purple Depth */
+        filter: drop-shadow(0px 2px 0px #e1bee7)
+                drop-shadow(0px 4px 0px #8e24aa)
+                drop-shadow(0px 6px 0px #4a148c)
+                drop-shadow(0px 0px 15px rgba(188, 19, 254, 0.8));
+        transform: perspective(500px) rotateX(5deg);
+      }
+
+      /* --- NEON BUTTONS --- */
+      .neon-btn-bg {
+        background-color: #050510;
+        /* Pixel Grid Pattern */
+        background-image: 
+          linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+        background-size: 8px 8px;
+        box-shadow: inset 0 0 30px rgba(0,0,0,1);
+      }
+
+      /* Clip path for the "Futuristic Bracket" shape */
+      .clip-tech-bracket {
+        clip-path: polygon(
+          0 15px, 15px 0,           /* Top Left Corner */
+          calc(100% - 15px) 0, 100% 15px, /* Top Right Corner */
+          100% calc(100% - 15px), calc(100% - 15px) 100%, /* Bottom Right */
+          15px 100%, 0 calc(100% - 15px) /* Bottom Left */
+        );
+      }
+      
+      .btn-glow-cyan {
+        border: 2px solid #00F0FF;
+        box-shadow: 0 0 10px rgba(0, 240, 255, 0.3), inset 0 0 10px rgba(0, 240, 255, 0.1);
+      }
+      
+      .btn-glow-purple {
+        border: 2px solid #BC13FE;
+        box-shadow: 0 0 10px rgba(188, 19, 254, 0.3), inset 0 0 10px rgba(188, 19, 254, 0.1);
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "uuid": "https://esm.sh/uuid@^13.0.0",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "three": "https://esm.sh/three@^0.182.0",
+    "@react-three/fiber": "https://esm.sh/@react-three/fiber@^9.5.0",
+    "lucide-react": "https://esm.sh/lucide-react@^0.562.0",
+    "zustand": "https://esm.sh/zustand@^5.0.9",
+    "@react-three/drei": "https://esm.sh/@react-three/drei@^10.7.7",
+    "@react-spring/three": "https://esm.sh/@react-spring/three@^10.0.3",
+    "zustand/": "https://esm.sh/zustand@^5.0.9/",
+    "@react-three/postprocessing": "https://esm.sh/@react-three/postprocessing@^3.0.4",
+    "postprocessing": "https://esm.sh/postprocessing@^6.36.6"
+  }
+}
+</script>
+</head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
